@@ -1,0 +1,48 @@
+# Plataforma CapitalTec · ambiente de QA (o prueba local) con Docker
+# Uso:  copie .env.example a .env, ponga sus claves y ejecute:  docker compose up -d --build
+# Luego abra http://<servidor>:${PUERTO_WEB:-8080}
+name: capitaltec
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: capitaltec
+      POSTGRES_USER: capitaltec
+      POSTGRES_PASSWORD: ${CLAVE_BD:?Defina CLAVE_BD en el archivo .env}
+      TZ: America/Lima
+    volumes:
+      - datos-bd:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U capitaltec -d capitaltec"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # RF-SEG-09: credenciales por variables de entorno (en AWS, desde Secrets Manager), nunca en el código
+      ConnectionStrings__Plataforma: "Host=db;Port=5432;Database=capitaltec;Username=capitaltec;Password=${CLAVE_BD}"
+      Inicial__ContrasenaAdministrador: ${CLAVE_ADMIN_INICIAL:?Defina CLAVE_ADMIN_INICIAL en el archivo .env}
+      # true si se entra por HTTPS (balanceador o certificado); false solo para un QA interno por http
+      Seguridad__ExigirHttps: ${EXIGIR_HTTPS:-false}
+    volumes:
+      - llaves-api:/app/llaves
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${PUERTO_WEB:-8080}:80"
+
+volumes:
+  datos-bd:
+  llaves-api:

@@ -1,0 +1,419 @@
+// Paleta del prototipo v3.1 (Gamma Pro): azul #5AB5EC, azul oscuro #2B313D, semáforo
+$primary: #2384c2;
+$dark: #2b313d;
+$success: #2e9e68;
+$warning: #d99a06;
+$danger: #d6453d;
+$font-family-sans-serif: Inter, 'Segoe UI', Calibri, Arial, sans-serif;
+$border-radius: 0.5rem;
+$font-size-base: 0.9375rem;
+
+@import 'bootstrap/scss/bootstrap';
+
+:root {
+  --az: #5ab5ec;
+  --az2: #2384c2;
+  --az3: #bde1f7;
+  --az4: #def0fc;
+  --dk: #2b313d;
+  --pn: #f4f9fd;
+  --ln: #d8e5f1;
+  --mu: #5d6979;
+}
+
+body {
+  background: #fff;
+  color: var(--dk);
+}
+
+// Barra superior con pestañas, como el prototipo
+.top {
+  background: var(--dk);
+  color: #fff;
+  padding: 14px max(3vw, 16px) 0;
+
+  .brand b {
+    font-size: 19px;
+    span {
+      color: var(--az);
+    }
+  }
+  .brand small {
+    color: var(--az3);
+    font-size: 13px;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    margin-top: 12px;
+    a {
+      flex: none;
+      color: var(--az4);
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 8px 8px 0 0;
+      font-weight: 500;
+      font-size: 14px;
+      &:hover {
+        background: #363d4b;
+      }
+      &.active {
+        background: #fff;
+        color: var(--dk);
+        font-weight: 600;
+      }
+    }
+  }
+  .usuario {
+    font-size: 13px;
+    color: var(--az3);
+    .btn {
+      font-size: 12.5px;
+    }
+  }
+}
+
+.ctx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+  padding: 10px max(3vw, 16px);
+  border-bottom: 1px solid var(--ln);
+  font-size: 13px;
+  color: var(--mu);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--az4);
+  color: var(--dk);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+main.contenido {
+  padding: 18px max(3vw, 16px) 48px;
+  max-width: 1400px;
+}
+
+h1.titulo {
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 700;
+  margin: 4px 0 4px;
+}
+.q {
+  color: var(--mu);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.tarjeta {
+  background: var(--pn);
+  border: 1px solid var(--ln);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.tabla {
+  font-size: 13.5px;
+  th {
+    background: var(--dk) !important;
+    color: #fff !important;
+    font-weight: 600;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  td {
+    vertical-align: top;
+  }
+  tr.fila-click {
+    cursor: pointer;
+  }
+  tr.inactivo td {
+    color: #9aa5b4;
+  }
+}
+.tabla-scroll {
+  max-height: 65vh;
+  overflow: auto;
+  border: 1px solid var(--ln);
+  border-radius: 10px;
+}
+
+.id {
+  font-weight: 600;
+  color: var(--az2);
+  white-space: nowrap;
+}
+
+.subtabs .nav-link {
+  color: var(--mu);
+  font-weight: 500;
+  &.active {
+    color: var(--dk);
+    font-weight: 600;
+  }
+}
+
+// Modal sin el JavaScript de Bootstrap
+.modal.mostrar {
+  display: block;
+  background: rgba(43, 49, 61, 0.45);
+}
+
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, var(--dk) 0 45%, var(--pn) 45%);
+  .caja {
+    width: min(420px, 92vw);
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--ln);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    padding: 28px;
+  }
+  .brand b span {
+    color: var(--az);
+  }
+  .codigo {
+    font-size: 26px;
+    letter-spacing: 8px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.json {
+  font-size: 12px;
+  background: #f6f8fa;
+  border-radius: 6px;
+  padding: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
+// ======================================================================
+// MVP 1 · tableros (estilo del prototipo v3.1)
+// ======================================================================
+.sec {
+  margin: 22px 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+.tile {
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--ln);
+  border-left: 5px solid #9aa5b4;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--dk);
+  width: 100%;
+  .tile-l {
+    font-size: 12.5px;
+    color: var(--mu);
+    line-height: 1.25;
+  }
+  .tile-v {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 2px 0;
+  }
+  .tile-sub {
+    font-size: 12px;
+    color: var(--mu);
+  }
+  &.tile-g { border-left-color: $success; }
+  &.tile-a { border-left-color: $warning; }
+  &.tile-r { border-left-color: $danger; }
+  &.tile-n { border-left-color: var(--az); }
+  &.tile-click {
+    cursor: pointer;
+    &:hover { background: var(--pn); }
+  }
+}
+
+.barras {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.barra {
+  display: grid;
+  grid-template-columns: minmax(120px, 34%) 1fr 90px;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  color: var(--dk);
+  font-size: 13px;
+  width: 100%;
+  &.barra-click { cursor: pointer; &:hover .barra-l { text-decoration: underline; } }
+  .barra-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra-t { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+}
+.barra-pista {
+  position: relative;
+  display: flex;
+  height: 14px;
+  background: #eef3f8;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.barra-v {
+  display: block;
+  height: 100%;
+  &.s-g { background: $success; }
+  &.s-a { background: $warning; }
+  &.s-r { background: $danger; }
+  &.s-n { background: var(--az2); }
+}
+.barra-seg { display: block; height: 100%; }
+.barra-meta {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--dk);
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--mu);
+  margin-bottom: 8px;
+  i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+}
+
+.calor td, .cal td { font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.calor-0 { background: #f4f6f8 !important; color: #9aa5b4; }
+.calor-g { background: #d7f0e3 !important; }
+.calor-a { background: #fbe9bf !important; }
+.calor-r { background: #f6d0cd !important; font-weight: 600; }
+.cal-sin { background: #f6d0cd !important; color: $danger; font-weight: 600; }
+.cal-mas { background: #fbe9bf !important; font-weight: 600; }
+.cal-ok { background: #e7f4fc !important; }
+.cal-fut { background: #fafbfc !important; }
+.cal-hoy { background: #fff !important; color: var(--mu); }
+
+.etq {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  &.etq-g { background: #d7f0e3; color: #1e6b47; }
+  &.etq-a { background: #fbe9bf; color: #7a5600; }
+  &.etq-r { background: #f6d0cd; color: #a2261f; }
+  &.etq-n { background: var(--az4); color: var(--dk); }
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  font-size: 13.5px;
+  > div { display: grid; grid-template-columns: 44% 1fr; gap: 8px; border-bottom: 1px dashed var(--ln); padding: 3px 0; }
+  dt { font-weight: 500; color: var(--mu); }
+  dd { margin: 0; }
+}
+
+.migas {
+  font-size: 13px;
+  margin-bottom: 6px;
+  a { text-decoration: none; }
+}
+
+// Calendario mensual de la Hoja de Tareas
+.mes-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  .cab { font-size: 12px; color: var(--mu); text-align: center; font-weight: 600; }
+  button, .vacio {
+    min-height: 54px;
+    border: 1px solid var(--ln);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
+    text-align: left;
+    padding: 4px 6px;
+    line-height: 1.2;
+    color: var(--dk);
+  }
+  .vacio { border: 0; background: none; }
+  .num { font-weight: 600; }
+  .h { font-size: 15px; font-weight: 700; display: block; margin-top: 4px; }
+  .no-habil { background: #f4f6f8; color: #9aa5b4; }
+  .sin { background: #f6d0cd; border-color: #eab2ad; }
+  .mas { background: #fbe9bf; border-color: #efd28a; }
+  .ok { background: #e7f4fc; }
+  .sel { outline: 2px solid var(--az2); outline-offset: 1px; }
+  .hoy .num { color: var(--az2); text-decoration: underline; }
+}
+
+// MVP 3 · cronograma de línea base frente a estimado (RF-PRY-07)
+.crono { font-size: 13px; }
+.crono-fila {
+  display: grid;
+  grid-template-columns: minmax(160px, 30%) 1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  text-align: left;
+  color: var(--dk);
+  border-bottom: 1px solid #f0f2f5;
+  &.barra-click { cursor: pointer; &:hover .crono-l { text-decoration: underline; } }
+}
+.crono-eje { border-bottom: 1px solid #dfe4ea; .crono-pista { height: 18px; background: none; } }
+.crono-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crono-pista { position: relative; height: 22px; background: #f6f8fa; border-radius: 4px; }
+.crono-mes { position: absolute; top: 0; font-size: 11px; color: var(--mu); white-space: nowrap; padding-left: 3px; border-left: 1px solid #dfe4ea; }
+.crono-base { position: absolute; top: 2px; height: 7px; background: #c9ced6; border-radius: 3px; }
+.crono-est {
+  position: absolute; bottom: 2px; height: 9px; border-radius: 3px;
+  &.s-g { background: $success; }
+  &.s-a { background: $warning; }
+  &.s-r { background: $danger; }
+  &.s-n { background: var(--az2); }
+}
+.crono-hoy { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #1d3557; }
+.leyenda i.s-g { background: $success; }
+.leyenda i.s-a { background: $warning; }
+.leyenda i.s-r { background: $danger; }
+
+// MVP 4 · agenda del comité lista para imprimir
+@media print {
+  .no-print, .btn { display: none !important; }
+  .contenido { padding: 0 !important; }
+  .tabla-scroll { overflow: visible !important; }
+  a { color: inherit; text-decoration: none; }
+}
+
+// MVP 4B · tarjetas del semáforo por frente (Consolidado)
+button.tarjeta { border: 1px solid $gray-300; background: #fff; }
+.borde-r { border-left: 5px solid $danger !important; }
+.borde-a { border-left: 5px solid $warning !important; }
+.borde-g { border-left: 5px solid $success !important; }
+.borde-n { border-left: 5px solid $gray-400 !important; }
