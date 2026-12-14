@@ -8,9 +8,9 @@ RUN dotnet publish src/CapitalTec.Api/CapitalTec.Api.csproj -c Release -o /publi
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 # Zona horaria de Lima para los cálculos y los cortes (la API también tiene un respaldo fijo UTC-5)
-RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata libgssapi-krb5-2 && rm -rf /var/lib/apt/lists/*
 ENV TZ=America/Lima \
-    ASPNETCORE_URLS=http://+:8080 \
+    ASPNETCORE_HTTP_PORTS=8080 \
     ASPNETCORE_ENVIRONMENT=Production \
     DataProtection__Ruta=/app/llaves \
     Proxy__ConfiarEnRedInterna=true

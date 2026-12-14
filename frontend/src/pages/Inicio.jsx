@@ -35,7 +35,7 @@ export default function Inicio() {
   return (
     <>
       <h1 className="titulo">Hola, {usuario.nombre?.split(' ')[0] || usuario.usuario}</h1>
-      <p className="q">Rol: {usuario.roles.map((r) => ROLES[r] ?? r).join(', ')}. Versión MVP {MVP_ACTUAL}A: ítems de Infraestructura y Calidad, acuerdos y agenda de comité, proyectos y backlog por cliente, tickets y SLA, tableros de Calidad, Proyectos, Infraestructura, Soporte y Especialistas, Cuadro de asignación, Hoja de Tareas, alertas y cortes.</p>
+      <p className="q">Rol: {usuario.roles.map((r) => ROLES[r] ?? r).join(', ')}. Versión MVP {MVP_ACTUAL}B: disponibilidad y uptime, bolsa mensual de horas, tablero Consolidado, ítems de Infraestructura y Calidad, acuerdos y agenda de comité, proyectos y backlog por cliente, tickets y SLA, tableros de Calidad, Proyectos, Infraestructura, Soporte y Especialistas, Cuadro de asignación, Hoja de Tareas, alertas y cortes.</p>
 
       <div className="row g-3">
         <div className="col-lg-5">

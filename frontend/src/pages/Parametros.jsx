@@ -80,7 +80,7 @@ export default function Parametros() {
       <ul className="nav nav-tabs subtabs mb-3">
         {SECCIONES.map((s) => (
           <li className="nav-item" key={s.id}>
-            <NavLink className="nav-link" to={s.id}>
+            <NavLink className="nav-link" to={`/parametros/${s.id}`}>
               {s.titulo}
             </NavLink>
           </li>

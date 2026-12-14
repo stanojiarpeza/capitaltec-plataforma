@@ -145,7 +145,7 @@ export default function Maestros() {
       <ul className="nav nav-tabs subtabs mb-3">
         {visibles.map((p) => (
           <li className="nav-item" key={p.id}>
-            <NavLink className="nav-link" to={p.id}>
+            <NavLink className="nav-link" to={`/maestros/${p.id}`}>
               {p.titulo ?? MAESTROS[p.id].titulo}
             </NavLink>
           </li>
