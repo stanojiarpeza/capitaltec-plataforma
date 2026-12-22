@@ -48,6 +48,7 @@ export default function MiCuenta() {
         <button className="btn btn-primary">Cambiar contraseña</button>
       </form>
       <Telegram />
+      {usuario.roles.includes('Administrador') && <Recordatorios />}
     </>
   )
 }
@@ -123,6 +124,95 @@ function Telegram() {
             )}
           </div>
         </>
+      )}
+    </div>
+  )
+}
+
+// Recordatorio diario por correo a quien no registró horas (solo administrador)
+function Recordatorios() {
+  const [vista, setVista] = useState(null)
+  const [para, setPara] = useState('')
+  const [error, setError] = useState(null)
+  const [exito, setExito] = useState(null)
+  const [enviando, setEnviando] = useState(false)
+
+  useEffect(() => {
+    api.get('/api/recordatorios/vista').then(setVista).catch(setError)
+  }, [])
+
+  const accion = async (fn) => {
+    setError(null)
+    setExito(null)
+    setEnviando(true)
+    try {
+      const r = await fn()
+      setExito(r?.mensaje ?? 'Listo.')
+    } catch (e) {
+      setError(e)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  if (!vista) return <Aviso error={error} />
+  const fecha = new Date(vista.fecha + 'T12:00:00').toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' })
+
+  return (
+    <div className="tarjeta mt-3" style={{ maxWidth: 760 }}>
+      <h2 className="h6">Recordatorio diario de horas por correo</h2>
+      <Aviso error={error} exito={exito} />
+      <p className="small mb-2">
+        {vista.activo ? (
+          <>
+            Activo{vista.modoPrueba ? <b> en modo prueba</b> : ''}: cada día hábil a las 6:00 a. m. se escribe a quien no registró horas el día hábil
+            anterior, con copia a su líder de frente y a gerencia.
+          </>
+        ) : (
+          <>Desactivado: falta configurar el servidor de correo (SMTP) en el servidor.</>
+        )}
+      </p>
+      <p className="small fw-semibold mb-1">
+        Sin registro el {fecha}: {vista.lista.length}
+      </p>
+      {vista.lista.length > 0 && (
+        <div className="table-responsive mb-3" style={{ maxHeight: 260 }}>
+          <table className="table table-sm small mb-0">
+            <thead>
+              <tr>
+                <th>Persona</th>
+                <th>Frente</th>
+                <th>Para</th>
+                <th>Copia</th>
+              </tr>
+            </thead>
+            <tbody>
+              {vista.lista.map((p) => (
+                <tr key={p.idPersona}>
+                  <td>
+                    {p.nombre} {p.yaEnviado && <span className="badge text-bg-success">enviado</span>}
+                  </td>
+                  <td>{p.frente}</td>
+                  <td>{p.para ?? <span className="text-danger">sin correo</span>}</td>
+                  <td>{p.copia.join(', ') || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {vista.activo && (
+        <div className="d-flex flex-wrap gap-2 align-items-center">
+          <input type="email" className="form-control form-control-sm" style={{ maxWidth: 260 }} placeholder="correo para la prueba" value={para} onChange={(e) => setPara(e.target.value)} />
+          <button type="button" className="btn btn-outline-primary btn-sm" disabled={enviando || !para} onClick={() => accion(() => api.post('/api/recordatorios/prueba', { para }))}>
+            Enviar correo de prueba
+          </button>
+          {vista.modoPrueba && (
+            <button type="button" className="btn btn-outline-secondary btn-sm" disabled={enviando} onClick={() => accion(() => api.post('/api/recordatorios/enviar-prueba'))}>
+              Enviar recordatorios ahora (prueba)
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

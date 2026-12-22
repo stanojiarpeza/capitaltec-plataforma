@@ -42,8 +42,12 @@ builder.Services.AddHostedService<ProgramadorCortes>();
 // Bot de Telegram para registrar horas (se activa solo si existe Telegram__Token)
 builder.Services.AddHttpClient();
 builder.Services.AddHostedService<BotTelegram>();
+builder.Services.AddSingleton<ServicioCorreo>();
+builder.Services.AddScoped<ServicioRecordatorios>();
+builder.Services.AddHostedService<ProgramadorRecordatorios>();
 // No registrar las URL de HttpClient: la de Telegram lleva el token del bot
 builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
+
 // Identidad: usuarios, roles, bloqueo por intentos fallidos (RF-SEG-06) y MFA por aplicación autenticadora (RF-SEG-02)
 builder.Services.AddIdentity<Usuario, IdentityRole>(o =>
     {

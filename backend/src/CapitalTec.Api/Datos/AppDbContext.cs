@@ -61,6 +61,7 @@ public class AppDbContext : IdentityDbContext<Usuario>
     // Bot de Telegram: registro de horas
     public DbSet<VinculoTelegram> VinculosTelegram => Set<VinculoTelegram>();
     public DbSet<CodigoTelegram> CodigosTelegram => Set<CodigoTelegram>();
+    public DbSet<RecordatorioHoras> RecordatoriosHoras => Set<RecordatorioHoras>();
 
     /// <summary>Acción con la que se registran los cambios del próximo SaveChanges (por defecto Crear o Modificar).</summary>
     public string? AccionAuditoria { get; set; }
@@ -124,6 +125,11 @@ public class AppDbContext : IdentityDbContext<Usuario>
             e.HasIndex(x => x.Usuario).IsUnique();
         });
         b.Entity<CodigoTelegram>().ToTable("telegram_codigos");
+        b.Entity<RecordatorioHoras>(e =>
+        {
+            e.ToTable("recordatorios_horas");
+            e.HasIndex(x => new { x.Fecha, x.IdPersona }).IsUnique();
+        });
 
         // MVP 1 · Cuadro de asignación, Hoja de Tareas, capacidad y cortes
         b.Entity<Trabajo>(e =>

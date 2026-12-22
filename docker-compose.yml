@@ -35,6 +35,15 @@ services:
       # Bot de Telegram para registrar horas (vacío = desactivado). El token va solo en el .env del servidor
       Telegram__Token: ${TELEGRAM_TOKEN:-}
       Telegram__Usuario: ${TELEGRAM_USUARIO:-}
+      # Recordatorio diario de horas por correo (vacío = desactivado). La clave va solo en el .env del servidor
+      Correo__Servidor: ${SMTP_SERVIDOR:-}
+      Correo__Puerto: ${SMTP_PUERTO:-587}
+      Correo__Usuario: ${SMTP_USUARIO:-}
+      Correo__Clave: ${SMTP_CLAVE:-}
+      Correo__Remitente: ${SMTP_REMITENTE:-}
+      Correo__CopiaFija: ${CORREO_COPIA_FIJA:-}
+      Correo__SoloA: ${CORREO_SOLO_A:-}
+      Correo__UrlPlataforma: ${URL_PLATAFORMA:-}
     volumes:
       - llaves-api:/app/llaves
 
