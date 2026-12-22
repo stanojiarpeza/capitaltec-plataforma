@@ -58,8 +58,16 @@ public class AppDbContext : IdentityDbContext<Usuario>
     public DbSet<EventoSeguimiento> EventosSeguimiento => Set<EventoSeguimiento>();
     public DbSet<EventoDisponibilidad> EventosDisponibilidad => Set<EventoDisponibilidad>();
 
+    // Bot de Telegram: registro de horas
+    public DbSet<VinculoTelegram> VinculosTelegram => Set<VinculoTelegram>();
+    public DbSet<CodigoTelegram> CodigosTelegram => Set<CodigoTelegram>();
+
     /// <summary>Acción con la que se registran los cambios del próximo SaveChanges (por defecto Crear o Modificar).</summary>
     public string? AccionAuditoria { get; set; }
+
+    /// <summary>Usuario y origen de los cambios hechos fuera de una petición web (bot de Telegram), para la auditoría.</summary>
+    public string? UsuarioExterno { get; set; }
+    public string? OrigenExterno { get; set; }
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -109,6 +117,13 @@ public class AppDbContext : IdentityDbContext<Usuario>
             e.Property(x => x.ValoresNuevos).HasColumnType("jsonb");
             e.HasIndex(x => x.FechaUtc);
         });
+
+        b.Entity<VinculoTelegram>(e =>
+        {
+            e.ToTable("telegram_vinculos");
+            e.HasIndex(x => x.Usuario).IsUnique();
+        });
+        b.Entity<CodigoTelegram>().ToTable("telegram_codigos");
 
         // MVP 1 · Cuadro de asignación, Hoja de Tareas, capacidad y cortes
         b.Entity<Trabajo>(e =>
@@ -325,6 +340,7 @@ public class AppDbContext : IdentityDbContext<Usuario>
     public (string? usuario, string? roles, string? origen) QuienYDesdeDonde()
     {
         var ctx = _http.HttpContext;
+        if (ctx is null && UsuarioExterno is not null) return (UsuarioExterno, null, OrigenExterno);
         var u = ctx?.User;
         var nombre = u?.Identity?.IsAuthenticated == true ? u.Identity!.Name : null;
         var roles = u?.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();

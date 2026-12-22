@@ -32,6 +32,9 @@ services:
       Inicial__ContrasenaAdministrador: ${CLAVE_ADMIN_INICIAL:?Defina CLAVE_ADMIN_INICIAL en el archivo .env}
       # true si se entra por HTTPS (balanceador o certificado); false solo para un QA interno por http
       Seguridad__ExigirHttps: ${EXIGIR_HTTPS:-false}
+      # Bot de Telegram para registrar horas (vacío = desactivado). El token va solo en el .env del servidor
+      Telegram__Token: ${TELEGRAM_TOKEN:-}
+      Telegram__Usuario: ${TELEGRAM_USUARIO:-}
     volumes:
       - llaves-api:/app/llaves
 
