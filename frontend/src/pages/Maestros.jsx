@@ -20,7 +20,7 @@ export const MAESTROS = {
       { k: 'frente', label: 'Frente', tipo: 'catalogo', catalogo: 'Frente', requerido: true },
       { k: 'especialidad', label: 'Especialidad', tipo: 'catalogo', catalogo: 'Rol del especialista' },
       { k: 'tipo', label: 'Tipo', tipo: 'catalogo', catalogo: 'Tipo de persona', requerido: true, enTabla: false },
-      { k: 'correo', label: 'Correo', tipo: 'texto', enTabla: false },
+      { k: 'correo', label: 'Correo', tipo: 'texto' },
       { k: 'horasSemanales', label: 'Horas semanales', tipo: 'numero', requerido: true, enTabla: false, ayuda: 'Base de 160 h al mes = 40 h por semana.' },
       { k: 'capacidadAsignable', label: '% capacidad asignable', tipo: 'porcentaje', requerido: true, ayuda: '90 % de 160 h = 144 h asignables al mes.' },
       { k: 'registraHojaTareas', label: 'Registra Hoja de Tareas', tipo: 'bool' },
