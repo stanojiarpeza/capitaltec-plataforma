@@ -48,6 +48,7 @@ export default function MiCuenta() {
         <button className="btn btn-primary">Cambiar contraseña</button>
       </form>
       <Telegram />
+      <ConectarClaude />
       {usuario.roles.includes('Administrador') && <Recordatorios />}
     </>
   )
@@ -214,6 +215,111 @@ function Recordatorios() {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+// Conexión con Claude Desktop por MCP: token personal que actúa con los permisos del usuario
+function ConectarClaude() {
+  const [tokens, setTokens] = useState(null)
+  const [nuevo, setNuevo] = useState(null)
+  const [error, setError] = useState(null)
+  const [exito, setExito] = useState(null)
+
+  const cargar = () => api.get('/api/mcp-tokens').then(setTokens).catch(setError)
+  useEffect(() => {
+    cargar()
+  }, [])
+
+  const generar = async () => {
+    setError(null)
+    setExito(null)
+    try {
+      setNuevo(await api.post('/api/mcp-tokens'))
+      cargar()
+    } catch (e) {
+      setError(e)
+    }
+  }
+
+  const revocar = async (id) => {
+    setError(null)
+    try {
+      const r = await api.post(`/api/mcp-tokens/${id}/revocar`)
+      setExito(r.mensaje)
+      setNuevo(null)
+      cargar()
+    } catch (e) {
+      setError(e)
+    }
+  }
+
+  const url = `${window.location.origin}/api/mcp`
+  const config = nuevo
+    ? JSON.stringify(
+        {
+          mcpServers: {
+            capitaltec: {
+              command: 'npx',
+              args: ['-y', 'mcp-remote', url, ...(url.startsWith('http://') ? ['--allow-http'] : []), '--header', 'Authorization:${CAPITALTEC_TOKEN}'],
+              env: { CAPITALTEC_TOKEN: `Bearer ${nuevo.token}` },
+            },
+          },
+        },
+        null,
+        2,
+      )
+    : ''
+  const fecha = (d) => (d ? new Date(d).toLocaleString('es-PE') : '—')
+
+  return (
+    <div className="tarjeta mt-3" style={{ maxWidth: 760 }}>
+      <h2 className="h6">Conectar con Claude (asistente de IA)</h2>
+      <Aviso error={error} exito={exito} />
+      <p className="small mb-2">
+        Con un token personal, Claude Desktop puede consultar tus horas y registrarlas por ti («registra 3 horas de ayer en ACT-002»). Actúa con tus
+        permisos y puedes revocarlo cuando quieras. Vence a los 90 días.
+      </p>
+
+      {nuevo && (
+        <div className="alert alert-warning small">
+          <b>Copia esta configuración ahora: el token no se volverá a mostrar.</b> Pégala en el archivo de configuración de Claude Desktop
+          (Configuración → Desarrollador → Editar configuración) y reinicia Claude Desktop. No compartas este token con nadie.
+          <textarea className="form-control form-control-sm font-monospace mt-2" rows={12} readOnly value={config} onFocus={(e) => e.target.select()} />
+        </div>
+      )}
+
+      {tokens && tokens.length > 0 && (
+        <table className="table table-sm small mb-2">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Creado</th>
+              <th>Último uso</th>
+              <th>Vence</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {tokens.map((t) => (
+              <tr key={t.id}>
+                <td className="font-monospace">{t.prefijo}…</td>
+                <td>{fecha(t.creadoEnUtc)}</td>
+                <td>{fecha(t.ultimoUsoUtc)}</td>
+                <td>{fecha(t.expiraEnUtc)}</td>
+                <td>
+                  <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => revocar(t.id)}>
+                    Revocar
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <button type="button" className="btn btn-outline-primary btn-sm" onClick={generar}>
+        Generar token para Claude
+      </button>
     </div>
   )
 }

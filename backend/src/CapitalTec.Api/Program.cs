@@ -45,6 +45,7 @@ builder.Services.AddHostedService<BotTelegram>();
 builder.Services.AddSingleton<ServicioCorreo>();
 builder.Services.AddScoped<ServicioRecordatorios>();
 builder.Services.AddHostedService<ProgramadorRecordatorios>();
+builder.Services.AddScoped<ServicioRegistroHoras>();
 // No registrar las URL de HttpClient: la de Telegram lleva el token del bot
 builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
 

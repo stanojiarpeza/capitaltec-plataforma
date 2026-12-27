@@ -62,6 +62,7 @@ public class AppDbContext : IdentityDbContext<Usuario>
     public DbSet<VinculoTelegram> VinculosTelegram => Set<VinculoTelegram>();
     public DbSet<CodigoTelegram> CodigosTelegram => Set<CodigoTelegram>();
     public DbSet<RecordatorioHoras> RecordatoriosHoras => Set<RecordatorioHoras>();
+    public DbSet<TokenMcp> TokensMcp => Set<TokenMcp>();
 
     /// <summary>Acción con la que se registran los cambios del próximo SaveChanges (por defecto Crear o Modificar).</summary>
     public string? AccionAuditoria { get; set; }
@@ -129,6 +130,12 @@ public class AppDbContext : IdentityDbContext<Usuario>
         {
             e.ToTable("recordatorios_horas");
             e.HasIndex(x => new { x.Fecha, x.IdPersona }).IsUnique();
+        });
+        b.Entity<TokenMcp>(e =>
+        {
+            e.ToTable("tokens_mcp");
+            e.HasIndex(x => x.Hash).IsUnique();
+            e.HasIndex(x => x.Usuario);
         });
 
         // MVP 1 · Cuadro de asignación, Hoja de Tareas, capacidad y cortes
@@ -346,7 +353,9 @@ public class AppDbContext : IdentityDbContext<Usuario>
     public (string? usuario, string? roles, string? origen) QuienYDesdeDonde()
     {
         var ctx = _http.HttpContext;
-        if (ctx is null && UsuarioExterno is not null) return (UsuarioExterno, null, OrigenExterno);
+        // Bot (sin petición HTTP) o MCP (petición con token, sin sesión de cookie): se audita a nombre del usuario dueño
+        if (UsuarioExterno is not null && ctx?.User?.Identity?.IsAuthenticated != true)
+            return (UsuarioExterno, null, ctx is null ? OrigenExterno : $"{OrigenExterno} {ctx.Connection.RemoteIpAddress}");
         var u = ctx?.User;
         var nombre = u?.Identity?.IsAuthenticated == true ? u.Identity!.Name : null;
         var roles = u?.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList();
