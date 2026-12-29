@@ -55,6 +55,26 @@ services:
     ports:
       - "${PUERTO_WEB:-8080}:80"
 
+  # HTTPS con Let's Encrypt. Solo arranca con COMPOSE_PROFILES=https en el .env (y DOMINIO definido)
+  proxy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    environment:
+      DOMINIO: ${DOMINIO:-}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-datos:/data
+      - caddy-config:/config
+
 volumes:
   datos-bd:
   llaves-api:
+  caddy-datos:
+  caddy-config:

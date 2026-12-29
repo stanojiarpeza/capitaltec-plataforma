@@ -1,0 +1,24 @@
+# HTTPS de la plataforma (RF-SEG-01) con certificado gratuito de Let's Encrypt.
+# Caddy obtiene el certificado al arrancar y lo renueva solo. Redirige http -> https.
+# Requisitos: el dominio (DOMINIO en el .env) apunta a la IP del servidor y los puertos 80 y 443 están abiertos.
+{$DOMINIO} {
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# La API va directo, para que reciba la IP real del usuario (auditoría) y el esquema https
+	handle /api/* {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy api:8080
+	}
+
+	# La aplicación web (nginx con sus cabeceras de seguridad y la CSP)
+	handle {
+		reverse_proxy web:80
+	}
+}
