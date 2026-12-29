@@ -107,6 +107,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 #pragma warning restore ASPDEPR005
         o.KnownProxies.Clear();
     }
+    // Cantidad de proxies delante de la API (Proxy:Saltos). En QA: nginx del servidor (HTTPS) + nginx del contenedor = 2.
+    // Solo debe ser mayor que 1 si el puerto web no es accesible directamente desde internet.
+    o.ForwardLimit = builder.Configuration.GetValue("Proxy:Saltos", 1);
 });
 
 // Llaves de las cookies de sesión: en contenedores se guardan en un volumen para que un reinicio

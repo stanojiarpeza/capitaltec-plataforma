@@ -191,6 +191,12 @@ public class BotTelegram : BackgroundService
             return;
         }
 
+        if (string.IsNullOrWhiteSpace(resto))
+        {
+            await EnviarAsync(chat, "Falta el código. Genéralo en <i>Mi cuenta</i> de la plataforma y escribe, por ejemplo: <code>/vincular 123456</code>", ct);
+            return;
+        }
+
         // Límite de intentos: 5 cada 10 minutos por cuenta de Telegram
         var ahora = DateTime.UtcNow;
         var (intentos, desde) = _intentosVincular.GetValueOrDefault(tg, (0, ahora));

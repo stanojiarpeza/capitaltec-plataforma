@@ -13,7 +13,8 @@ public sealed record PendienteHoras(string IdPersona, string Nombre, string Fren
 /// <summary>
 /// Calcula a quién recordar que registre horas y envía los correos.
 /// Para: el especialista (correo del maestro de personas o, si falta, el de su usuario).
-/// Copia: los líderes de su frente, los usuarios con rol Gerencia y la lista fija Correo:CopiaFija (separada por comas).
+/// Copia: los líderes de su frente (jefe inmediato) y la lista fija Correo:CopiaFija (separada por comas);
+/// a todos los usuarios con rol Gerencia solo si Correo:CopiarGerencia=true.
 /// No se recuerda a quien tiene la semana completa de ausencia en Capacidad.
 /// </summary>
 public class ServicioRecordatorios
@@ -62,7 +63,11 @@ public class ServicioRecordatorios
             .ToDictionary(p => p.IdPersona, p => p.Correo!);
         string? CorreoDe(Usuario u) => Valido(u.Email) ?? (u.IdPersona is not null ? Valido(correoPersona.GetValueOrDefault(u.IdPersona)) : null);
 
-        var gerencia = usuarios.Where(u => Tiene(u, Roles.Gerencia)).Select(CorreoDe).OfType<string>().ToList();
+        // Por defecto la copia va al jefe inmediato (líder del frente) y a Correo:CopiaFija.
+        // Copiar a todos los usuarios con rol Gerencia solo si Correo:CopiarGerencia=true.
+        var gerencia = _cfg.GetValue("Correo:CopiarGerencia", false)
+            ? usuarios.Where(u => Tiene(u, Roles.Gerencia)).Select(CorreoDe).OfType<string>().ToList()
+            : new List<string>();
         var fija = (_cfg["Correo:CopiaFija"] ?? "").Split(',', ';').Select(Valido).OfType<string>().ToList();
 
         var lista = new List<PendienteHoras>();
@@ -156,7 +161,7 @@ public class ServicioRecordatorios
             <p>No encontramos horas registradas en tu Hoja de Tareas del <b>{dia.ToString("dddd d 'de' MMMM", Pe)}</b>.
             Por favor regístralas hoy en {enlace}.</p>
             {telegram}
-            <p style="color:#666;font-size:12px">Mensaje automático de la Plataforma CapitalTec. Con copia a tu líder de frente y a gerencia.
+            <p style="color:#666;font-size:12px">Mensaje automático de la Plataforma CapitalTec. Con copia a tu jefe inmediato y a gerencia.
             Si ese día estuviste de vacaciones o con licencia, pide a tu líder que lo registre en Capacidad.</p>
             </div>
             """;

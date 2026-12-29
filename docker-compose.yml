@@ -1,6 +1,6 @@
 # Plataforma CapitalTec · ambiente de QA (o prueba local) con Docker
 # Uso:  copie .env.example a .env, ponga sus claves y ejecute:  docker compose up -d --build
-# Luego abra http://<servidor>:${PUERTO_WEB:-8080}
+# Luego abra http://<servidor>:${PUERTO_WEB:-8080} (en QA: https://smartboard.capitaltec.pe, con el nginx del servidor delante)
 name: capitaltec
 
 services:
@@ -44,6 +44,10 @@ services:
       Correo__CopiaFija: ${CORREO_COPIA_FIJA:-}
       Correo__SoloA: ${CORREO_SOLO_A:-}
       Correo__UrlPlataforma: ${URL_PLATAFORMA:-}
+      # true = copiar el recordatorio a todos los usuarios con rol Gerencia (además de CORREO_COPIA_FIJA)
+      Correo__CopiarGerencia: ${CORREO_COPIAR_GERENCIA:-false}
+      # Proxies delante de la API: 1 = solo el nginx del contenedor; 2 = además un nginx con HTTPS en el servidor
+      Proxy__Saltos: ${PROXY_SALTOS:-1}
     volumes:
       - llaves-api:/app/llaves
 
@@ -55,26 +59,6 @@ services:
     ports:
       - "${PUERTO_WEB:-8080}:80"
 
-  # HTTPS con Let's Encrypt. Solo arranca con COMPOSE_PROFILES=https en el .env (y DOMINIO definido)
-  proxy:
-    image: caddy:2-alpine
-    profiles: ["https"]
-    restart: unless-stopped
-    depends_on:
-      - web
-      - api
-    environment:
-      DOMINIO: ${DOMINIO:-}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-datos:/data
-      - caddy-config:/config
-
 volumes:
   datos-bd:
   llaves-api:
-  caddy-datos:
-  caddy-config:
